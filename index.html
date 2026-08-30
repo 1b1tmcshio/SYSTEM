@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>XNRSS STUDIOS - Konsol ve Çoklu Log Yönetim Paneli</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+        body { background: #0f0f0f; color: #e0e0e0; font-size: 11px; }
+
+        .xnr-top-bar { background: #1a1a1a; color: #ff3333; padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ff3333; font-size: 11px; }
+        .xnr-top-bar .logo-alan { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+        .xnr-top-bar .logo-alan span { color: #ffffff; font-size: 13px; }
+
+        .xnr-sub-bar { background: #141414; border-bottom: 1px solid #333; padding: 5px 15px; display: flex; justify-content: space-between; color: #999; font-size: 10px; }
+
+        .container { max-width: 1300px; margin: 15px auto; background: #141414; border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+
+        #girisEkrani { padding: 60px; text-align: center; background: #141414; }
+        .xnr-login-box { display: inline-block; text-align: left; background: #1f1f1f; border: 1px solid #444; width: 360px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+        .xnr-login-header { background: #ff3333; color: white; padding: 9px 12px; font-weight: bold; font-size: 12px; }
+        .xnr-login-body { padding: 20px; }
+        .xnr-login-body label { display: block; margin-bottom: 5px; font-weight: bold; color: #ccc; }
+        .xnr-login-body input { width: 100%; padding: 7px 9px; background: #0d0d0d; border: 1px solid #555; color: #fff; margin-bottom: 12px; font-size: 11px; }
+        .xnr-login-body button { background: #ff3333; color: white; border: none; padding: 8px 15px; cursor: pointer; font-weight: bold; width: 100%; font-size: 11px; }
+        .xnr-login-body button:hover { background: #cc0000; }
+
+        #panelEkrani { display: none; padding: 12px; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+        .metric-card { background: #1a1a1a; border: 1px solid #333; padding: 10px; border-left: 3px solid #ff3333; }
+        .metric-card .title { font-size: 10px; color: #aaa; text-transform: uppercase; margin-bottom: 4px; }
+        .metric-card .value { font-size: 13px; font-weight: bold; color: #fff; font-family: monospace; }
+
+        .panel-menu-bar { background: #1a1a1a; border: 1px solid #333; padding: 8px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #ff3333; }
+        
+        .server-selector-bar { background: #1a1a1a; border: 1px solid #333; padding: 8px; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+        .server-btns { display: flex; gap: 8px; }
+        .server-btn { background: #242424; color: #ccc; border: 1px solid #444; padding: 6px 14px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; }
+        .server-btn.active { background: #ff3333; color: white; border-color: #ff5555; box-shadow: 0 0 6px rgba(255,51,51,0.4); }
+
+        .action-toolbar { display: flex; gap: 8px; align-items: center; }
+        .action-btn { background: #2a2a2a; color: #ddd; border: 1px solid #555; padding: 5px 10px; cursor: pointer; font-size: 10px; font-weight: bold; }
+        .action-btn:hover { background: #3a3a3a; color: #fff; }
+
+        .panel-toolbar { background: #1a1a1a; border: 1px solid #333; padding: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .panel-toolbar input { padding: 5px 9px; background: #0d0d0d; border: 1px solid #555; color: #fff; width: 280px; font-size: 11px; }
+
+        .table-wrap { max-height: 480px; overflow-y: auto; border: 1px solid #333; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { border: 1px solid #333; padding: 7px 9px; font-size: 11px; }
+        th { background: #1f1f1f; color: #ff3333; font-weight: bold; position: sticky; top: 0; z-index: 2; border-color: #444; }
+        tr:nth-child(even) { background: #171717; }
+        tr:hover { background: #222222; }
+
+        .tag-info { background: #1e3a5f; color: #60a5fa; padding: 2px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; }
+        .tag-warn { background: #4a3800; color: #fbbf24; padding: 2px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; }
+        .tag-error { background: #4a1515; color: #f87171; padding: 2px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; }
+
+        #yukleniyor { padding: 15px; text-align: center; color: #ffcc00; font-weight: bold; background: #1f1d00; border: 1px solid #443c00; margin-bottom: 10px; }
+        
+        .xnr-footer-info { margin-top: 10px; padding: 6px 12px; background: #1a1a1a; border: 1px solid #333; color: #888; font-size: 10px; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+    <div class="xnr-top-bar">
+        <div class="logo-alan">
+            <span>XNRSS STUDIOS</span> 
+            <span style="font-weight: normal; font-size: 11px; color: #aaa;">| Konsol ve Çoklu Log Yönetim Paneli</span>
+        </div>
+        <div style="font-size: 10px; color: #ff3333; font-weight: bold;">XNRSS SECURE ADMIN v6.0</div>
+    </div>
+    <div class="xnr-sub-bar">
+        <div>Modül: Yetkili Operasyon ve Canlı Konsol Hata Ayıklama Paneli</div>
+        <div>Sistem Saati: <span id="tarihSaat"></span></div>
+    </div>
+
+    <div class="container">
+
+        <div id="girisEkrani">
+            <div class="xnr-login-box">
+                <div class="xnr-login-header">XNRSS STUDIOS Yetkili Girişi</div>
+                <div class="xnr-login-body">
+                    <label>Erişim Şifresi</label>
+                    <input type="password" id="sifreInput" placeholder="Şifrenizi giriniz..." onkeydown="if(event.key === 'Enter') girisKontrol()">
+                    <button onclick="girisKontrol()">Sisteme Bağlan</button>
+                    <p id="hata" style="color: #ff3333; font-size: 10px; margin-top: 6px; font-weight: bold;"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="panelEkrani">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="title">Aktif Sunucu</div>
+                    <div class="value" id="mSunucu">1B1T</div>
+                </div>
+                <div class="metric-card">
+                    <div class="title">Çekirdek Sürümü</div>
+                    <div class="value" id="mCekirdek">Paper 1.21.11</div>
+                </div>
+                <div class="metric-card">
+                    <div class="title">Toplam Eklenti</div>
+                    <div class="value" id="mPlugin">17 Adet</div>
+                </div>
+                <div class="metric-card">
+                    <div class="title">Kritik Hata / Uyarı</div>
+                    <div class="value" id="mHata" style="color: #f87171;">2 Adet</div>
+                </div>
+            </div>
+
+            <div class="panel-menu-bar">
+                <div>⚡ XNRSS STUDIOS — Sunucu Konsol Analiz Merkezi</div>
+                <div id="aktifLogBaslik" style="font-size: 11px; color: #fff;">Görüntülenen: 1B1T Sunucusu</div>
+            </div>
+
+            <div class="server-selector-bar">
+                <div class="server-btns">
+                    <span style="font-weight: bold; color: #ccc; align-self: center; margin-right: 5px;">Sunucu Seç:</span>
+                    <button class="server-btn active" id="btnLog1" onclick="logDegistir(1)">1B1T (1. Log)</button>
+                    <button class="server-btn" id="btnLog2" onclick="logDegistir(2)">ENDERSMP (2. Log)</button>
+                </div>
+                <div class="action-toolbar">
+                    <button class="action-btn" onclick="filtreleSeviye('HATA')">Sadece Hatalar</button>
+                    <button class="action-btn" onclick="filtreleSeviye('UYARI')">Sadece Uyarılar</button>
+                    <button class="action-btn" onclick="filtreleSeviye('HEPSI')">Tüm Logları Göster</button>
+                    <button class="action-btn" onclick="disaAktar()" style="background: #331212; border-color: #772222; color: #ff8888;">Raporu İndir</button>
+                </div>
+            </div>
+
+            <div class="panel-toolbar">
+                <div>
+                    <label style="font-weight: bold; margin-right: 5px; color: #ccc;">Hızlı Filtrele:</label>
+                    <input type="text" id="aramaInput" placeholder="Konsol satırlarında ara (örn: ClearLag, Skript, RCON)..." onkeyup="isimAra()">
+                </div>
+                <div style="color: #aaa; font-size: 10px;">Java 25 LTS / Docker Konteyner Altyapısı</div>
+            </div>
+
+            <div id="yukleniyor">Sunucu konsol dökümleri analiz ediliyor...</div>
+
+            <div class="table-wrap" id="tabloKapsayici" style="display: none;">
+                <table id="oyuncuTablosu">
+                    <thead>
+                        <tr>
+                            <th style="width: 45px;">Sıra</th>
+                            <th style="width: 90px;">Seviye</th>
+                            <th style="width: 160px;">Alt Sistem</th>
+                            <th style="width: 210px;">Olay / Parametre</th>
+                            <th>XNRSS STUDIOS Teknik Konsol Çıktısı ve Açıklama</th>
+                        </tr>
+                    </thead>
+                    <tbody id="oyuncuListesi">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="xnr-footer-info">
+                <span>XNRSS STUDIOS Admin Dashboard © 2026</span>
+                <span>Güvenli Oturum Etkin</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        setInterval(() => {
+            let d = new Date();
+            document.getElementById("tarihSaat").innerText = d.toLocaleDateString('tr-TR') + " " + d.toLocaleTimeString('tr-TR');
+        }, 1000);
+
+        function girisKontrol() {
+            let girilen = document.getElementById("sifreInput").value;
+            if (girilen === "sbj2r4b1") {
+                document.getElementById("girisEkrani").style.display = "none";
+                document.getElementById("panelEkrani").style.display = "block";
+                setTimeout(() => verileriYukle(1), 50);
+            } else {
+                document.getElementById("hata").innerText = "Hatalı şifre! Lütfen tekrar deneyiniz.";
+            }
+        }
+
+        let aktifVeriSeti = 1;
+
+        function logDegistir(id) {
+            aktifVeriSeti = id;
+            document.getElementById("btnLog1").classList.remove("active");
+            document.getElementById("btnLog2").classList.remove("active");
+            document.getElementById("btnLog" + id).classList.add("active");
+            
+            if(id === 1) {
+                document.getElementById("aktifLogBaslik").innerText = "Görüntülenen: 1B1T Sunucusu";
+                document.getElementById("mSunucu").innerText = "1B1T";
+                document.getElementById("mCekirdek").innerText = "Paper 1.21.11";
+                document.getElementById("mPlugin").innerText = "17 Adet";
+                document.getElementById("mHata").innerText = "2 Adet";
+            } else {
+                document.getElementById("aktifLogBaslik").innerText = "Görüntülenen: ENDERSMP Sunucusu";
+                document.getElementById("mSunucu").innerText = "ENDERSMP";
+                document.getElementById("mCekirdek").innerText = "Paper 1.21.11";
+                document.getElementById("mPlugin").innerText = "22 Adet";
+                document.getElementById("mHata").innerText = "5 Adet";
+            }
+
+            document.getElementById("yukleniyor").style.display = "block";
+            document.getElementById("tabloKapsayici").style.display = "none";
+            setTimeout(() => verileriYukle(id), 100);
+        }
+
+        function isimAra() {
+            let input = document.getElementById("aramaInput").value.toLowerCase();
+            let tr = document.getElementById("oyuncuListesi").getElementsByTagName("tr");
+
+            for (let i = 0; i < tr.length; i++) {
+                let textContent = tr[i].textContent.toLowerCase();
+                if (textContent.indexOf(input) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+        function filtreleSeviye(seviye) {
+            let tr = document.getElementById("oyuncuListesi").getElementsByTagName("tr");
+            for (let i = 0; i < tr.length; i++) {
+                let badge = tr[i].getElementsByClassName("seviye-hucre")[0];
+                if (!badge) continue;
+                let text = badge.textContent.trim();
+                if (seviye === 'HEPSI' || text === seviye) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+        function disaAktar() {
+            let metin = "XNRSS STUDIOS - Sunucu Log Raporu\n=====================================\n";
+            let tr = document.getElementById("oyuncuListesi").getElementsByTagName("tr");
+            for(let i=0; i<tr.length; i++) {
+                if(tr[i].style.display !== "none") {
+                    metin += tr[i].innerText.replace(/\t/g, " | ") + "\n";
+                }
+            }
+            let blob = new Blob([metin], { type: 'text/plain;charset=utf-8' });
+            let link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = (aktifVeriSeti === 1 ? "1B1T_Konsol_Raporu.txt" : "ENDERSMP_Konsol_Raporu.txt");
+            link.click();
+        }
+
+        function verileriYukle(logId) {
+            let logVerileri = [];
+
+            if (logId === 1) {
+                logVerileri = [
+                    ["BİLGİ", "Çalışma Zamanı", "Java Sürümü", "XNRSS STUDIOS OpenJDK 25.0.3 (Temurin-25.0.3+9 LTS) kararlı sürümle aktif."],
+                    ["BİLGİ", "Çalışma Zamanı", "İşletim Sistemi", "Linux 7.0.1-1.el8.elrepo.x86_64 (amd64) Docker konteyner mimarisi."],
+                    ["BİLGİ", "Çekirdek", "PaperMC Sürümü", "Paper 1.21.11-132-ver/1.21.11@c5eb079 (Minecraft 1.21.11) çekirdeği devrede."],
+                    ["BİLGİ", "Bellek Yönetimi", "JVM Bayrakları", "1B1T için -Xms512M -Xmx2868M -XX:+UseG1GC ve özel Aikar performans bayrakları uygulandı."],
+                    ["BİLGİ", "Ağ Altyapısı", "Port ve Bağlantı", "Minecraft sunucu dinleyicisi 0.0.0.0:13133 portu üzerinden 4 Netty I/O iş parçacığıyla ayağa kalktı."],
+                    ["BİLGİ", "Güvenlik", "Çevrimdışı Mod", "Sunucu online-mode: false (1B1T Cracked Mode) koruma protokolüyle çalışıyor."],
+                    ["BİLGİ", "Eklenti Dökümü", "Toplam Eklenti Sayısı", "PluginInitializerManager ile toplam 17 eklenti (2 Paper, 15 Bukkit) eksiksiz haritalandırıldı."],
+                    ["BİLGİ", "Paper Eklentileri", "Paper Plugins", "MiniMOTD (2.2.4), PlugManX (3.0.4) modülleri başarıyla yüklendi."],
+                    ["BİLGİ", "Bukkit Eklentileri", "Bukkit Plugins", "ClearLag (3.2.2), CommandWhitelist, FrameDupe, LPC, LoginSecurity, LuckPerms, MuteManager, PlaceholderAPI, SetHome, SimpleTpa, SkinsRestorer, Skript (2.16.1), TAB (6.1.2), ViaBackwards, ViaVersion."],
+                    ["BİLGİ", "Skript Altyapısı", "Skript Dosyaları", "24 adet özel Skript dosyası, toplam 69 yapı ve 2926 değişken hatasız biçimde derlendi."],
+                    ["HATA", "Kritik Hatalar", "ClearLag İstisnası", "ClearLag v3.2.2 başlatılırken TPS izleyici katmanında ArrayIndexOutOfBoundsException hatası fırlatıldı."],
+                    ["UYARI", "Eksik Bileşen", "PlaceholderAPI Eksikliği", "PlaceholderAPI, eksik 'OnTime' eklentisi nedeniyle harici genişletme yükleme uyarısı verdi."],
+                    ["BİLGİ", "Performans Raporu", "Açılış Süresi", "1B1T sunucusu toplam 38174ms (38.1 saniye) içerisinde başarıyla başlatıldı."]
+                ];
+            } else {
+                logVerileri = [
+                    ["BİLGİ", "Ağ & Uzaktan Erişim", "RCON Servisi", "RCON uzak yönetim sunucusu 0.0.0.0:25575 portu üzerinden başarıyla dinlemeye başladı."],
+                    ["BİLGİ", "Çalışma Zamanı", "Gecikmeli Görevler", "Running delayed init tasks prosedürü çalıştırıldı, asenkron kuyruklar boşaltıldı."],
+                    ["BİLGİ", "ViaVersion", "Mapping İşlemi", "ViaVersion haritalama yüklemesi tamamlandı, loader executor güvenli şekilde kapatıldı."],
+                    ["BİLGİ", "Görsel Altyapı", "DecentHolograms", "DecentHolograms modülü yüklendi, toplam 7 adet hologram başarıyla haritaya yansıtıldı."],
+                    ["BİLGİ", "Ekonomi & Ödeme", "Vault & Essentials", "Essentials sürüm bilgisi alındı, Vault v1.7.3-b131 ödeme katmanıyla tam uyumlu şekilde entegre edildi."],
+                    ["BİLGİ", "Liderlik Tablosu", "Shards Eklentisi", "Shards liderlik tablosu (Leaderboard) verileri güncellendi ve önbelleğe alındı."],
+                    ["BİLGİ", "Koruma & Alanlar", "WorldGuard Entegrasyonu", "FastAsyncWorldEdit (FAWE) üzerinden WorldGuard eklentisi algılandı ve koruma bölgeleri aktif edildi."],
+                    ["UYARI", "Sunucu Motd", "MiniMOTD Güncelleme", "MiniMOTD v2.2.2 sürümünde çalışıyor (2 sürüm eski). Öneri: Modrinth üzerinden v2.2.4 sürümüne güncelleyin."],
+                    ["BİLGİ", "NMS & Desteği", "NBTAPI Kütüphanesi", "Minecraft 1.21.11 algılandı. NMS desteği 'MC1_21_R7' başarıyla yüklendi ve DonutCore üzerinden bStats başlatıldı."],
+                    ["UYARI", "Skript & Dünya", "Skript WorldGuard Hook", "Skript WorldGuard bölge kancası yüklendi (Not: Bu kancanın deprecated olduğu ve gelecekte skript-worldguard paketine taşınacağı bildirildi)."],
+                    ["BİLGİ", "Skript Veritabanı", "Alias ve Değişkenler", "Skript ile 5684 alias 5938ms içinde yüklendi. 3 değişken ve 5 ana script (29 yapı) hatasız şekilde aktifleşti."],
+                    ["UYARI", "Protokol Uyarısı", "ViaVersion Sürüm Notu", "ViaVersion v5.7.2 sürümündesiniz; v5.11.0 güncellemesi mevcut."],
+                    ["UYARI", "PlaceholderAPI", "Genişleme Kayıtları", "statistic (2.0.1), vault (1.8.3) ve player (2.0.8) başarıyla kaydedildi. Eksik 'PlayerStats' eklentisi uyarısı alındı."],
+                    ["UYARI", "Paper Çekirdek", "PaperMC Sürüm Durumu", "Minecraft 1.21.11 sürümünün son buildindesiniz ancak kararlı ana sürümden (26.2) 4 release geridesiniz."],
+                    ["UYARI", "Sunucu Yönetimi", "EssentialsX Güncellemesi", "EssentialsX v2.22.0 kararlı sürüm güncellemesi duyuruldu."],
+                    ["BİLGİ", "Otomatik Durdurma", "Autostop Döngüsü", "[Autostop loop] MC Server bağlantıları dinliyor - 450 saniye içinde otomatik durdurma tetiklenecek."],
+                    ["HATA", "Görsel & Skin", "FancyNpcs Zaman Aşımı", "(FancyNpcs-Skins) HATA: mineskin isteği sırasında java.net.SocketTimeoutException (Read timed out) alındı."],
+                    ["BİLGİ", "Sipariş Yönetimi", "DonutOrders v1.9", "DonutOrders v1.9 etkinleştirildi, messages.yml (150 key) ve data.yml üzerinden 33 komut yüklendi."],
+                    ["UYARI", "Güvenlik Duvarı", "Themis AntiCheat", "Themis v0.17.7 etkinleştirildi, Bedrock desteği için gerekli Floodgate eklentisinin eksik olduğu bildirildi."],
+                    ["HATA", "Düello Modülü", "ZelDuels v3.2.8", "ZelDuels etkinleştirildi. PlayerSpawnLocationEvent deprecation uyarısı alındı ve arsa üretimi için 'Chunky' eklentisi önerildi."],
+                    ["BİLGİ", "Ödül Sistemi", "ZelBounty2 v2.0.6", "ZelBounty2 lisansı başarıyla doğrulandı. EssentialsX Economy kancası atıldı, SQLite ve HikariCP veritabanı bağlantısı kurularak 1 ödüllü oyuncu yüklendi."],
+                    ["BİLGİ", "Açılış Performansı", "Tamamlanma Süresi", "ENDERSMP sunucusu tüm eklentilerle birlikte toplam 83.764 saniyede (Done) başarılı şekilde açıldı."]
+                ];
+            }
+
+            let htmlParcalari = [];
+            for (let i = 0; i < logVerileri.length; i++) {
+                let sira = i + 1;
+                let sev = logVerileri[i][0];
+                let kat = logVerileri[i][1];
+                let baslik = logVerileri[i][2];
+                let detay = logVerileri[i][3];
+
+                let tagClass = "tag-info";
+                if(sev === "UYARI") tagClass = "tag-warn";
+                if(sev === "HATA") tagClass = "tag-error";
+
+                htmlParcalari.push(`<tr>
+                    <td>${sira}</td>
+                    <td class="seviye-hucre"><span class="${tagClass}">${sev}</span></td>
+                    <td style="font-weight: bold; color: #ff5555;">${kat}</td>
+                    <td>${baslik}</td>
+                    <td style="font-family: monospace; font-size: 10px; color: #ddd;">${detay}</td>
+                </tr>`);
+            }
+
+            document.getElementById("oyuncuListesi").innerHTML = htmlParcalari.join("");
+            document.getElementById("yukleniyor").style.display = "none";
+            document.getElementById("tabloKapsayici").style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
